@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { AppLauncher, Button, Card, Footer, Header, Badge } from '@thekestongroup/ui'
+import { Alert, AppLauncher, Badge, Button, Card, Footer, Header, PageHeader } from '@thekestongroup/ui'
 import { SERVICES } from './services'
 import { formatTime, loadIncidents, reachable, STATUS_LABEL, type Incident } from './status'
 
@@ -46,24 +46,21 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-background text-black">
+  <div class="flex min-h-dvh flex-col bg-background text-ink">
     <Header title="Keston status" :sign-in="false">
       <template #trailing><AppLauncher /></template>
     </Header>
     <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6">
-      <h1 class="text-3xl font-bold">Service status</h1>
+      <PageHeader title="Service status" />
 
-      <p
-        role="status"
-        :class="[
-          'mt-4 rounded-lg border border-black/15 border-l-8 bg-white p-4 text-lg font-bold',
-          checking && !checkedAt ? 'border-l-yellow' : anyProblem ? 'border-l-red' : 'border-l-green'
-        ]"
-      >
-        {{ checking && !checkedAt ? 'Checking our services…' : anyProblem ? 'Some services have problems' : 'All services are running' }}
-      </p>
+      <Alert
+        live
+        class="mt-4"
+        :type="checking && !checkedAt ? 'info' : anyProblem ? 'error' : 'success'"
+        :title="checking && !checkedAt ? 'Checking our services…' : anyProblem ? 'Some services have problems' : 'All services are running'"
+      />
 
-      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-black/65">
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink/65">
         <span v-if="checkedAt">Checked {{ formatTime(checkedAt) }}.</span>
         <Button size="sm" :disabled="checking" @click="run">Check again</Button>
       </div>
@@ -74,10 +71,10 @@ onBeforeUnmount(() => clearInterval(timer))
             <Badge :color="COLOUR[row.state]">{{ LABEL[row.state] }}</Badge>
           </template>
           <div v-for="inc in row.mine" :key="inc.id" class="mb-3 last:mb-0">
-            <h3 class="font-bold">{{ inc.title }} <span class="font-normal text-black/65">— {{ STATUS_LABEL[inc.status] }}</span></h3>
+            <h3 class="text-sm font-bold">{{ inc.title }} <span class="font-normal text-ink/65">— {{ STATUS_LABEL[inc.status] }}</span></h3>
             <ul class="mt-1 space-y-2 text-sm">
               <li v-for="u in [...inc.updates].reverse()" :key="u.time">
-                <time class="block text-black/65" :datetime="u.time">{{ formatTime(u.time) }}</time>
+                <time class="block text-ink/65" :datetime="u.time">{{ formatTime(u.time) }}</time>
                 {{ u.text }}
               </li>
             </ul>
@@ -86,22 +83,22 @@ onBeforeUnmount(() => clearInterval(timer))
             We could not reach this service from your browser. If it is down for everyone we will post what is happening here. Check
             again in a minute, or contact support.
           </p>
-          <p v-else-if="!row.mine.length" class="text-sm text-black/65">No problems reported.</p>
+          <p v-else-if="!row.mine.length" class="text-sm text-ink/65">No problems reported.</p>
         </Card>
       </div>
 
-      <h2 class="mt-10 text-xl font-bold">Recent incidents</h2>
-      <p v-if="!recent.length" class="mt-2 text-sm text-black/65">None in the last 30 days.</p>
+      <h2 class="mt-10 text-lg font-bold">Recent incidents</h2>
+      <p v-if="!recent.length" class="mt-2 text-sm text-ink/65">None in the last 30 days.</p>
       <Card v-for="inc in recent" :key="inc.id" :title="inc.title" :description="STATUS_LABEL[inc.status]" :heading-level="3" class="mt-3">
         <ul class="space-y-2 text-sm">
           <li v-for="u in [...inc.updates].reverse()" :key="u.time">
-            <time class="block text-black/65" :datetime="u.time">{{ formatTime(u.time) }}</time>
+            <time class="block text-ink/65" :datetime="u.time">{{ formatTime(u.time) }}</time>
             {{ u.text }}
           </li>
         </ul>
       </Card>
 
-      <p class="mt-10 text-sm text-black/65">
+      <p class="mt-10 text-sm text-ink/65">
         These checks run in your browser, so they show whether <em>you</em> can reach each service. This page is hosted separately from the
         services it reports on, so it stays up when they do not.
       </p>
